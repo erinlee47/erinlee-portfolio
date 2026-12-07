@@ -77,6 +77,8 @@ svg{flex:none}
 .steps{display:flex;align-items:center;gap:8px;margin-top:26px;overflow-x:auto;padding:2px}
 .step{flex:none;display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 15px 0 9px;border:1px solid var(--border);border-radius:999px;font-size:15px;font-weight:500;color:var(--text2)}
 .step .num{width:20px;height:20px;border-radius:50%;background:var(--chip);color:var(--text2);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.step .num svg{display:block}
+.step .numt{display:block;line-height:1;font-variant-numeric:tabular-nums;transform:translateY(.5px)}
 .step.cur{border:1.5px solid var(--text);color:var(--text)}
 .step.cur .num{background:var(--text);color:var(--bg)}
 .step.past{color:var(--text)}
@@ -733,7 +735,7 @@ function App(){
         h('ol',{className:'steps','aria-label':'Progress',style:{listStyle:'none',margin:'26px 0 0',padding:'2px'}},STEPS.map((t,i)=>h(Fragment,{key:t},
           i>0&&h('li',{className:'conn','aria-hidden':'true'}),
           h('li',{className:cx('step',i+1===step&&'cur',i+1<step&&'past'),'aria-current':i+1===step?'step':null},
-            h('span',{className:'num'},i+1<step?'✓':i+1),t,
+            h('span',{className:'num'},i+1<step?h('svg',{width:12,height:12,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:3.5,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':'true'},h('path',{d:'M5 12.5l4.5 4.5L19 7.5'})):h('span',{className:'numt'},i+1)),t,
             i===1&&s.phase==='judgment'&&h('span',{className:'wb'},'Waiting for you'))))),
         h('div',{className:'grid'},
           h('div',null,h('section',{'aria-label':STEPS[step-1]},sec),h(Record,{s,d})),
