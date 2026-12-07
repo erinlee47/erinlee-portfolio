@@ -260,6 +260,11 @@ img, video { display: block; max-width: 100%; }
 .cs-cover { background: var(--band); padding: 56px var(--pad); }
 .cs-cover video.media { display: block; }
 .cs-cover__cta { margin-top: 24px; justify-content: center; }
+/* the final prototype, clickable in the page */
+.cs-proto__label { margin: 0 0 14px; font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-meta); }
+.cs-proto__frame { display: block; aspect-ratio: 3 / 2; border: 1px solid var(--line); overflow: hidden; }
+.cs-proto__cta { margin-top: 20px; justify-content: center; }
+@media (max-width: 720px) { .cs-proto__frame { aspect-ratio: 9 / 16; } }
 .media--embed { display: block; aspect-ratio: 3 / 2; border: 0; overflow: hidden; }
 /* a live embed shown as a window floating on the shared gradient backdrop */
 .media-frame {
