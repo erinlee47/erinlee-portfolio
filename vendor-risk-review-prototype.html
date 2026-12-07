@@ -200,12 +200,6 @@ textarea:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 1px var(
 .log li{display:grid;grid-template-columns:62px 1fr;gap:8px;font-size:13.5px;line-height:1.45}
 .log time{font-family:var(--mono);font-size:12px;color:var(--text3);padding-top:1px}
 .log b{font-weight:600}
-.assist{display:grid;gap:14px;padding:18px 24px 24px;max-height:640px;overflow-y:auto}
-.msg{display:grid;gap:4px}
-.msg .who{font-size:12.5px;font-weight:600;color:var(--purple);display:flex;gap:8px;align-items:center}
-.msg .who time{font-family:var(--mono);font-weight:400;color:var(--text3)}
-.msg p{font-size:14px;line-height:1.5}
-.assist .note{font-size:12.5px;color:var(--text3);border-top:1px solid var(--border);padding-top:12px}
 
 /* evidence links */
 .cite{background:none;border:0;padding:0;font:400 12.5px/1.5 var(--mono);color:var(--link);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-align:left}
@@ -229,6 +223,14 @@ textarea:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 1px var(
 .tag.pass{color:var(--green)} .tag.flag{color:var(--amber)} .tag.wait,.tag.rule{color:var(--purple)}
 .record .cites{margin-left:8px}
 .recnote{font-size:13px;color:var(--text3)}
+.rectools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.recfilter{display:inline-flex;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.recfilter button{height:34px;padding:0 12px;font:500 13.5px/1 inherit;background:none;border:0;color:var(--text2);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.recfilter button+button{border-left:1px solid var(--border)}
+.recfilter button[aria-pressed="true"]{background:var(--lav);color:var(--purple)}
+.record li.hl{animation:rechl 1.6s ease-out}
+@keyframes rechl{from{background:var(--lav)}to{background:transparent}}
+@media (prefers-reduced-motion:reduce){.record li.hl{animation:none}}
 .pnote{font-size:14px;color:var(--text2)}
 
 /* document drawer */
@@ -447,7 +449,7 @@ function reducer(s,a){
     case 'DECIDE': {const d=buildDraft(s),against=d.rec!==a.kind;
       return {...s,phase:'decided',decision:{kind:a.kind,label:a.label,text:a.text,t:now(),tier:d.tier,rec:recLbl(d),against},
         log:[...s.log,L('YOU',`${a.label}.${a.text?' “'+a.text+'”':''}${against?' Differs from the recommendation ('+recLbl(d)+').':''}`,{tag:'FINAL DECISION',k:'rule'})]};}
-    case 'ASSIST': return {...s,assist:!s.assist};
+    case 'ASSIST': return {...s,assist:a.on};
     case 'TOGGLE': return {...s,open:{...s.open,[a.k]:!s.open[a.k]}};
     case 'DOC': return {...s,drawer:{doc:a.doc,focus:a.focus||null}};
     case 'DOC_CLOSE': return {...s,drawer:null};
@@ -566,10 +568,16 @@ function Record({s,d}){
   };
   return h('section',{className:'recsec',id:'record','aria-label':'Record'},
     h('div',{className:'sech'},h('div',null,h('h2',null,`Record · ${s.log.length} entries`),
-      h('p',{className:'pnote'},'Every check, pause and decision in order, with the evidence each one relied on. This is what you show an auditor.')),
-      h('button',{type:'button',className:'btn sm',onClick:copy},'Copy record')),
+      h('p',{className:'pnote'},s.assist
+        ?'Showing what Compliance Assist checked and why. It never approves or sends back on its own.'
+        :'Every check, pause and decision in order, with the evidence each one relied on. This is what you show an auditor.')),
+      h('div',{className:'rectools'},
+        h('div',{className:'recfilter',role:'group','aria-label':'Show'},
+          h('button',{type:'button','aria-pressed':!s.assist,onClick:()=>d({type:'ASSIST',on:false})},'All'),
+          h('button',{type:'button','aria-pressed':s.assist,onClick:()=>d({type:'ASSIST',on:true})},h(Icon,{n:'spark',s:14}),'Assist only')),
+        h('button',{type:'button',className:'btn sm',onClick:copy},'Copy record'))),
     msg&&h('p',{className:'recnote',role:'status',style:{marginTop:'8px'}},msg),
-    h('ol',{className:'record'},s.log.map((e,i)=>h('li',{key:i},
+    h('ol',{className:'record','aria-live':'polite'},s.log.map((e,i)=>(s.assist&&e.who!=='ASSIST')?null:h('li',{key:i,className:s.assist&&e.who==='ASSIST'?'hl':null},
       h('span',{className:'ln'},String(i+1).padStart(3,'0')),
       h('time',null,hms(e.t)),
       h('p',null,h('span',{className:'who'},who(e)+'.'),e.tag&&h('span',{className:'tag '+e.k},e.tag),e.text,e.cites&&h(Cites,{ids:e.cites,d}))))));
@@ -641,15 +649,6 @@ function Details({s,d}){
     h('div',{className:'psec'},h('button',{type:'button',className:'psh',onClick:()=>{const el=document.getElementById('record');if(el)el.scrollIntoView({behavior:REDUCE?'auto':'smooth'});}},
       `Record · ${s.log.length}`,h(Icon,{n:'chevD',s:14,sw:2}))));
 }
-function Assist({s,d}){
-  const msgs=s.log.filter(e=>e.who==='ASSIST');
-  return h('aside',{className:'panel','aria-label':'Compliance Assist'},
-    h('button',{type:'button',className:'phead',onClick:()=>d({type:'ASSIST'})},h('span',{style:{display:'flex',gap:'8px',alignItems:'center',color:'var(--purple)'}},h(Icon,{n:'spark',s:16}),'Compliance Assist'),h('span',{style:{fontSize:'13px',color:'var(--text3)',fontWeight:500}},'Close')),
-    h('div',{className:'assist',role:'log','aria-live':'polite'},
-      msgs.map((m,k)=>h('div',{key:k,className:'msg'},h('div',{className:'who'},'Assist',h('time',null,hms(m.t))),h('p',null,m.text),m.cites&&h(Cites,{ids:m.cites,d}))),
-      h('p',{className:'note'},'Assist explains what it checked and why. It never approves or sends back on its own.')));
-}
-
 /* ---------- app ---------- */
 function App(){
   const [s,d]=useReducer(reducer,null,init);
@@ -729,7 +728,7 @@ function App(){
         h('div',{className:'head'},
           h('div',null,h('h1',null,'Vendor Risk Review'),h('p',{className:'sub'},'Reviewing Meridian Cloud Storage, Inc. for security and compliance approval.')),
           h('div',{className:'hbtns'},
-            h('button',{type:'button',className:'btn lav','aria-pressed':s.assist,onClick:()=>d({type:'ASSIST'}),title:'See what the agent checked and why'},h(Icon,{n:'spark',s:16}),'Compliance Assist'),
+            h('button',{type:'button',className:'btn lav','aria-pressed':s.assist,onClick:()=>{d({type:'ASSIST',on:true});requestAnimationFrame(()=>{const el=document.getElementById('record');if(el)el.scrollIntoView({behavior:REDUCE?'auto':'smooth'});});},title:'See what the agent checked and why, in the record'},h(Icon,{n:'spark',s:16}),'Compliance Assist'),
             h('button',{type:'button',className:'btn',onClick:()=>d({type:'RESET'})},'Reset Demo'))),
         h('ol',{className:'steps','aria-label':'Progress',style:{listStyle:'none',margin:'26px 0 0',padding:'2px'}},STEPS.map((t,i)=>h(Fragment,{key:t},
           i>0&&h('li',{className:'conn','aria-hidden':'true'}),
@@ -738,7 +737,7 @@ function App(){
             i===1&&s.phase==='judgment'&&h('span',{className:'wb'},'Waiting for you'))))),
         h('div',{className:'grid'},
           h('div',null,h('section',{'aria-label':STEPS[step-1]},sec),h(Record,{s,d})),
-          s.assist?h(Assist,{s,d}):h(Details,{s,d})))),
+          h(Details,{s,d})))),
     s.drawer&&h(DocDrawer,{s,d}));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
