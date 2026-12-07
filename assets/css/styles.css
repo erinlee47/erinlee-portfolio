@@ -258,6 +258,8 @@ img, video { display: block; max-width: 100%; }
   border-radius: var(--radius-cs); background: #FFFFFF; box-shadow: var(--shadow);
 }
 .cs-cover { background: var(--band); padding: 56px var(--pad); }
+.cs-cover video.media { display: block; }
+.cs-cover__cta { margin-top: 24px; justify-content: center; }
 .media--embed { display: block; aspect-ratio: 3 / 2; border: 0; overflow: hidden; }
 /* a live embed shown as a window floating on the shared gradient backdrop */
 .media-frame {
