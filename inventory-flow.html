@@ -160,7 +160,6 @@ video.win { background: #2E2E2E; }
         <li><strong>Moving through the weeks took too long.</strong> Before the redesign, people had to click the right or left arrow over and over to move the charts week by week. For a planner chasing one problem week, that was slow. I added the 24-week strip to the title so they can go straight to the week they need.</li>
         <li><strong>Real and predicted values had to look different.</strong> A number that already happened looks a lot like one that is only planned or forecast, and mixing them up is dangerous in a planning tool. So the difference had to be visible without reading a label.</li>
         <li><strong>Color had to carry meaning.</strong> With this many charts, a color that means one thing on one screen and something else on the next gets misread. I decided what each color means once, then held to it.</li>
-        <li><strong>Planners work by market.</strong> A client asked to see both the overall picture and each market, because so many planners are responsible for just one. We needed both views, one tap apart.</li>
         <li><strong>The handoff left the app.</strong> Someone spotted a problem in the product, then assigned the fix over email. That is where context gets lost, so assignment needed to live next to the alert.</li>
       </ul>
     </div>
@@ -219,20 +218,6 @@ video.win { background: #2E2E2E; }
   </div>
 
   <section class="cs-section cs-section--flush">
-    <div class="cs-label cs-label--muted">Weekly demand</div>
-    <div class="cs-copy">
-      <p>Demand shows overall by default, with a toggle for By Market. I tried stacking the markets in one bar, but only the bottom slice sits on a flat line, so it was hard to compare them. Instead, each market gets its own short row on the same weeks and the same scale.</p>
-    </div>
-  </section>
-
-  <div class="cs-media">
-    <div class="stage stage--stack stage--c" style="--w:84%">
-      <img class="win" src="assets/images/inventory-flow/demand_overall.jpg" alt="Weekly demand, overall" width="1184" height="232" loading="lazy">
-      <img class="win" src="assets/images/inventory-flow/demand_market.jpg" alt="Weekly demand, by market: one row per market on a shared scale" width="1184" height="478" loading="lazy">
-    </div>
-  </div>
-
-  <section class="cs-section cs-section--flush">
     <div class="cs-label cs-label--muted">Reallocate shipments</div>
     <div class="cs-copy">
       <p>I redesigned the modal for moving outbound shipments. Arrival weeks by destination sit in one heatmap, and planned, recommended and requested quantities line up side by side with the difference. One button accepts the recommendation.</p>
@@ -276,25 +261,6 @@ video.win { background: #2E2E2E; }
       <img class="win" src="assets/images/inventory-flow/tasks.jpg" alt="Task Report: weekly performance KPIs and task list" width="1440" height="1000" loading="lazy">
     </div>
   </div>
-
-  <section class="cs-section">
-    <div class="cs-label">Evaluation</div>
-    <div class="cs-copy">
-      <p>The by-market view was the one decision with real trade-offs. Here is how the two options compared:</p>
-      <div class="tradeoffs">
-        <div class="tradeoff tradeoff--chosen">
-          <div class="tradeoff__name">One row per market <span class="tradeoff__tag">Chosen</span></div>
-          <div class="tradeoff__row"><span class="tradeoff__k">Pros</span><p>Every market sits on the same baseline and the same scale, so you can compare them and follow one across weeks. A planner who owns one market can focus on their row.</p></div>
-          <div class="tradeoff__row"><span class="tradeoff__k">Cons</span><p>It takes more vertical space, so the section grows taller than the overall view.</p></div>
-        </div>
-        <div class="tradeoff">
-          <div class="tradeoff__name">Stacked bar by market</div>
-          <div class="tradeoff__row"><span class="tradeoff__k">Pros</span><p>Compact, and good at showing how each market adds up to the total.</p></div>
-          <div class="tradeoff__row"><span class="tradeoff__k">Cons</span><p>Only the bottom slice sits on a flat line. The rest float, which makes comparing markets or tracking one over time hard, and it needs a color per market.</p></div>
-        </div>
-      </div>
-    </div>
-  </section>
 
   <section class="cs-section cs-section--impact cs-section--impact-gap">
     <div class="cs-label">Impact</div>
